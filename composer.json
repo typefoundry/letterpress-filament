@@ -38,8 +38,8 @@
         "check": ["@cs", "@phpstan", "@test"]
     },
     "repositories": [
-        { "type": "path", "url": "../letterpress", "options": { "symlink": true, "versions": { "typefoundry/letterpress": "1.2.1" } } },
-        { "type": "path", "url": "../letterpress-blade", "options": { "symlink": true, "versions": { "typefoundry/letterpress-blade": "1.2.1" } } },
+        { "type": "path", "url": "../letterpress", "options": { "symlink": true, "versions": { "typefoundry/letterpress": "1.2.2" } } },
+        { "type": "path", "url": "../letterpress-blade", "options": { "symlink": true, "versions": { "typefoundry/letterpress-blade": "1.2.2" } } },
         { "type": "path", "url": "../letterpress-laravel", "options": { "symlink": true, "versions": { "typefoundry/letterpress-laravel": "1.0.0" } } }
     ]
 }
