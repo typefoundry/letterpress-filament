@@ -1,0 +1,116 @@
+name: CI
+
+on:
+    push:
+    pull_request:
+
+defaults:
+    run:
+        working-directory: letterpress-filament
+
+jobs:
+    tests:
+        name: PHP ${{ matrix.php }}, Laravel ${{ matrix.laravel }}
+        runs-on: ubuntu-latest
+        strategy:
+            fail-fast: false
+            matrix:
+                include:
+                    - { php: '8.2', laravel: '11.*' }
+                    - { php: '8.2', laravel: '12.*' }
+                    - { php: '8.3', laravel: '13.*' }
+                    - { php: '8.4', laravel: '13.*' }
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  path: letterpress-filament
+
+            # letterpress: a path repository of composer.json (../letterpress) until it is on Packagist
+            - uses: actions/checkout@v7
+              with:
+                  repository: ${{ github.repository_owner }}/letterpress
+                  # Private repositories: a token that reads them; GITHUB_TOKEN sees this one only
+                  token: ${{ secrets.PACKAGES_TOKEN || github.token }}
+                  path: letterpress
+
+            # letterpress-blade: a path repository of composer.json (../letterpress-blade) until it is on Packagist
+            - uses: actions/checkout@v7
+              with:
+                  repository: ${{ github.repository_owner }}/letterpress-blade
+                  # Private repositories: a token that reads them; GITHUB_TOKEN sees this one only
+                  token: ${{ secrets.PACKAGES_TOKEN || github.token }}
+                  path: letterpress-blade
+
+            # letterpress-laravel: a path repository of composer.json (../letterpress-laravel) until it is on Packagist
+            - uses: actions/checkout@v7
+              with:
+                  repository: ${{ github.repository_owner }}/letterpress-laravel
+                  # Private repositories: a token that reads them; GITHUB_TOKEN sees this one only
+                  token: ${{ secrets.PACKAGES_TOKEN || github.token }}
+                  path: letterpress-laravel
+
+            - uses: shivammathur/setup-php@v2
+              with:
+                  php-version: ${{ matrix.php }}
+                  extensions: dom, libxml, mbstring, curl, intl, zip
+                  coverage: none
+
+            - name: Laravel ${{ matrix.laravel }}
+              run: composer require --dev --no-update "laravel/framework:${{ matrix.laravel }}"
+
+            - uses: ramsey/composer-install@v3
+              with:
+                  working-directory: letterpress-filament
+                  dependency-versions: highest
+
+            - name: Tests
+              run: vendor/bin/phpunit --display-skipped --display-deprecations
+
+    static-analysis:
+        name: PHPStan and code style
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  path: letterpress-filament
+
+            # letterpress: a path repository of composer.json (../letterpress) until it is on Packagist
+            - uses: actions/checkout@v7
+              with:
+                  repository: ${{ github.repository_owner }}/letterpress
+                  # Private repositories: a token that reads them; GITHUB_TOKEN sees this one only
+                  token: ${{ secrets.PACKAGES_TOKEN || github.token }}
+                  path: letterpress
+
+            # letterpress-blade: a path repository of composer.json (../letterpress-blade) until it is on Packagist
+            - uses: actions/checkout@v7
+              with:
+                  repository: ${{ github.repository_owner }}/letterpress-blade
+                  # Private repositories: a token that reads them; GITHUB_TOKEN sees this one only
+                  token: ${{ secrets.PACKAGES_TOKEN || github.token }}
+                  path: letterpress-blade
+
+            # letterpress-laravel: a path repository of composer.json (../letterpress-laravel) until it is on Packagist
+            - uses: actions/checkout@v7
+              with:
+                  repository: ${{ github.repository_owner }}/letterpress-laravel
+                  # Private repositories: a token that reads them; GITHUB_TOKEN sees this one only
+                  token: ${{ secrets.PACKAGES_TOKEN || github.token }}
+                  path: letterpress-laravel
+
+            - uses: shivammathur/setup-php@v2
+              with:
+                  php-version: '8.4'
+                  extensions: dom, libxml, mbstring, curl, intl, zip
+                  coverage: none
+
+            - uses: ramsey/composer-install@v3
+              with:
+                  working-directory: letterpress-filament
+
+            # For PHP 8.2, the lowest of the package: phpVersion of phpstan.dist.neon
+            - name: PHPStan
+              run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+
+            - name: Code style
+              run: vendor/bin/php-cs-fixer fix --dry-run --diff
