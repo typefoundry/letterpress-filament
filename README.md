@@ -18,7 +18,8 @@ inline styles for Outlook and Gmail, a dark mode and a text version.
 
 ## Installation
 
-Filament 5, Laravel 11, 12 or 13, PHP 8.2 and later.
+Filament 5, Laravel 11, 12 or 13, PHP 8.2 and later. On PHP 8.2 or Laravel 11 Composer may refuse to
+install Filament itself because of security advisories: PHP 8.3 with Laravel 12 or 13 has none of that.
 
 ```bash
 composer require typefoundry/letterpress-filament
