@@ -56,7 +56,10 @@ jobs:
                   coverage: none
 
             - name: Laravel ${{ matrix.laravel }}
-              run: composer require --dev --no-update "laravel/framework:${{ matrix.laravel }}"
+              # The older versions have security advisories, Composer does not install them. Only the tests of this job do
+              run: |
+                  composer require --dev --no-update "laravel/framework:${{ matrix.laravel }}"
+                  composer config policy.advisories.block false
 
             - uses: ramsey/composer-install@v3
               with:
