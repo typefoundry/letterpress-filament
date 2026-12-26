@@ -137,7 +137,7 @@ final class LetterpressPluginTest extends TestCase
         $notification = app(ResetPassword::class, ['token' => 'abc']);
         $notification->url = self::URL;
 
-        self::assertSame(1, preg_match('/lp-button-cell[^"]*"[^>]*background-color: (#[0-9a-f]{6})/', $this->html($notification), $match));
+        self::assertSame(1, preg_match('/<td[^>]*background-color: ?(#[0-9a-f]{6})[^>]*>\s*<a /', $this->html($notification), $match));
         self::assertGreaterThanOrEqual(4.5, Color::calculateContrastRatio('#ffffff', $match[1]));
     }
 
